@@ -187,7 +187,7 @@ wheels = [
 
 [[package]]
 name = "deezer-downloader"
-version = "2.15.0"
+version = "2.18.0"
 source = { editable = "." }
 dependencies = [
     { name = "flask" },
