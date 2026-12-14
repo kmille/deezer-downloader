@@ -87,7 +87,7 @@ There is a settings file template called `settings.ini.example`. You can specify
 As Deezer sometimes requires a captcha to login the auto login features was removed. Instead you have to manually insert a valid Deezer cookie to the `settings.ini`. The relevant cookie is the `arl` cookie.
 
 ```bash
-kmille@linbox:deezer-downloader poetry run deezer-downloader --help
+kmille@linbox:deezer-downloader uv run deezer-downloader --help
 usage: deezer-downloader [-h] [-v] [-t] [-c CONFIG]
 
 Download music from Deezer with a nice front end
@@ -100,9 +100,8 @@ options:
   -c CONFIG, --config CONFIG
                         config file - if not supplied, the following directories are considered looking for deezer-downloader.ini: current working directory, XDG_CONFIG_HOME environment variable, ~/.config, /etc)
 
-kmille@linbox:deezer-downloader poetry run deezer-downloader --config settings.ini
+kmille@linbox:deezer-downloader uv run deezer-downloader --config settings.ini
 Starting Threadpool
-/home/kmille/.cache/pypoetry/virtualenvs/deezer-downloader-NFDPq16k-py3.11/lib/python3.11/site-packages/giphypop.py:241: UserWarning: You are using the giphy public api key. This should be used for testing only and may be deactivated in the future. See https://github.com/Giphy/GiphyAPI.
   warnings.warn('You are using the giphy public api key. This '
 Worker 0 is waiting for a task
 Worker 1 is waiting for a task
@@ -134,7 +133,7 @@ cd deployment
 vagrant up
 vagrant ssh
 sudo vim /opt/deezer/settings.ini # insert your Deezer cookie
-cd /opt/deezer && sudo poetry run deezer-downloader --config settings.ini
+cd /opt/deezer && sudo uv run deezer-downloader --config settings.ini
 
 # On the host:
 xdg-open http://localhost:5000 # view frontend in the browser
@@ -152,19 +151,20 @@ The deployment directory contains a systemd unit file and a nginx vhost config f
 If you want to debug or build it from source: there is a docker-compose file in the docker directory. The `docker/downloads` directory is mounted into the container and will be used as download directory. You have to check the permissions of the `docker/downloads` directory as docker mounts it with the same owner/group/permissions as on the host. The `deezer` user in the docker container has uid 1000. If you also have the uid 1000 then there should be no problem. For debugging: `sudo docker-compose build --force-rm && sudo docker-compose up`
 
 ### Developer setup
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) as build system. 
+
 Tested on Ubuntu Jammy:
 
 ```bash
   sudo apt-get update -q
   sudo apt-get install -qy vim tmux git ffmpeg
 
-  # python3-poetry is too old (does not support groups ...)
+  # python3-poetry is too old (does not support groups ...) (UPDATE: using uv in the meantime ...)
   sudo apt-get install -qy python3-pip
   sudo pip install poetry
   git clone https://github.com/kmille/deezer-downloader.git
   cd deezer-downloader
-  poetry install
-  poetry run deezer-downloader --show-config-template > settings.ini
+  uv run deezer-downloader --show-config-template > settings.ini
 
   # enable yt-dlp
   sudo pip install yt-dlp
@@ -177,8 +177,8 @@ Tested on Ubuntu Jammy:
   sed -i 's/.*use_mpd = False.*/use_mpd = True/' settings.ini
 
   # 1) Adjust the Deezer cookie: vim settings.ini
-  # 2) Run tests: DEEZER_DOWNLOADER_CONFIG_FILE=settings.ini poetry run pytest -v -s
-  # 3) Run it: poetry run deezer-downloader --config settings.ini
+  # 2) Run tests: DEEZER_DOWNLOADER_CONFIG_FILE=settings.ini uv run pytest -v -s
+  # 3) Run it: uv run deezer-downloader --config settings.ini
   # 4) Try out: ncmpcpp -h 127.0.0.1 && xdg-open http://localhost:5000
   # 5) Downloaded files are in /tmp/deezer-downloader
 ```
@@ -230,7 +230,7 @@ ncmpcpp mpd client.
 
 ```bash
 cd deezer-downloader
-DEEZER_DOWNLOADER_CONFIG_FILE=settings.ini poetry run pytest -v -s
+DEEZER_DOWNLOADER_CONFIG_FILE=settings.ini uv run pytest -v -s
 # If you don't set DEEZER_DOWNLOADER_CONFIG_FILE the default template file will be used. Some tests will fail because there is no valid arl_cookie.
 ```
 
