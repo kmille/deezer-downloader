@@ -1,38 +1,44 @@
-[tool.poetry]
+[project]
 name = "deezer-downloader"
 version = "2.15.0"
 description = "download music from Deezer with a nice front end"
-authors = ["kmille <github@androidloves.me>"]
+authors = [{ name = "kmille", email = "github@androidloves.me" }]
 readme = "README.md"
-packages = [{include = "deezer_downloader"}]
-repository = "https://github.com/kmille/deezer-downloader"
-homepage = "https://github.com/kmille/deezer-downloader"
+requires-python=">=3.11.5"
 
+dependencies = [
+    "requests[socks]>=2.34.2",
+    "flask>=3.0.3",
+    "python-mpd2>=3.0.5",
+    "yt-dlp>=2026.12.12",
+    "pycryptodome>=4.6.0",
+    "jinja2>=3.1.2",
+    "giphypop>=0.3",
+    "waitress>=3.0.0",
+    "mutagen>=1.47.0",
+    "pyotp>=2.9.0",
+]
 
-[tool.poetry.dependencies]
-python = "^3.11"
-requests = {extras = ["socks"], version = "^2.28.2"}
-flask = "^3.0.3"
-python-mpd2 = "^3.0.5"
-yt-dlp = "*"
-pycryptodome = "^4.6.0"
-jinja2 = "^3.1.2"
-giphypop = "^0.3"
-waitress = "^3.0.0"
-mutagen = "^1.47.0"
-pyotp = "^2.9.0"
+[dependency-groups]
+dev = [
+    "pytest>=9.0.2",
+    "flake8>=7.5.0"
+]
 
-
-[tool.poetry.group.dev.dependencies]
-pytest = "^9.0.2"
-flake8 = "^7.5.0"
+[project.urls]
+Homepage = "https://github.com/kmille/deezer-downloader"
+Repository = "https://github.com/kmille/deezer-downloader"
 
 [build-system]
-requires = ["poetry-core"]
-build-backend = "poetry.core.masonry.api"
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
 
-[tool.poetry.scripts]
+[project.scripts]
 deezer-downloader = 'deezer_downloader.cli.runner:main'
 
+[tool.setuptools]
+packages = ["deezer_downloader", "deezer_downloader.cli", "deezer_downloader.web"]
+include-package-data = true
+
 [tool.setuptools.package-data]
-deezer_downloader = ["cli/settings.ini.template"]
+"deezer_downloader.cli" = ["deezer-downloader.ini.template"]

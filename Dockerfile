@@ -1,11 +1,11 @@
-FROM python:3.14-alpine3.24 AS builder
-RUN pip install poetry
+FROM python:3.14-alpine3.25 AS builder
+COPY --from=ghcr.io/astral-sh/uv:0.8 /uv /usr/local/bin/uv
 COPY . /app
 WORKDIR /app
-RUN poetry build --format=wheel
+RUN uv build --wheel
 
 
-FROM python:3.14-alpine3.24
+FROM python:3.14-alpine3.25
 
 LABEL org.opencontainers.image.source=https://github.com/kmille/deezer-downloader
 LABEL org.opencontainers.image.description="Download music from Deezer with a nice front end"
